@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>INFO PAGE</title>
+<style>
+body { 
+  font-family: Arial, sans-serif; 
+  background: linear-gradient(to bottom, #d0f0c0, #ffffff); 
+  text-align: center; 
+  padding: 20px; 
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow-y: auto;
+}
+h1 {
+  font-weight: 900;
+  font-size: 36px;
+  color: #1b5e20;
+  margin-bottom: 40px;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+input, button {
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #999;
+  width: 100%;
+  box-sizing: border-box;
+}
+button {
+  background-color: #388e3c;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover {
+  background-color: #2e7d32;
+}
+table {
+  margin: 20px auto;
+  border-collapse: collapse;
+  width: 90%;
+  max-width: 700px;
+}
+table, th, td {
+  border: 1px solid #999;
+}
+th, td {
+  padding: 10px;
+  text-align: center;
+}
+th {
+  background-color: #c8e6c9;
+}
+#accessDashboard {
+  margin-top: 20px;
+  padding: 12px 30px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h1>INFO PAGE</h1>
+
+<div class="container">
+  <label>Total Energy Available (units):</label>
+  <input type="number" id="totalEnergy" min="1" placeholder="Enter total energy available">
+  
+  <label>Number of Appliances:</label>
+  <input type="number" id="numAppliances" min="1" placeholder="Enter number of appliances">
+  
+  <button onclick="createForm()">Next</button>
+</div>
+
+<div id="applianceFormContainer" class="container"></div>
+<div id="result" class="container"></div>
+
+<script>
+function createForm() {
+  const container = document.getElementById("applianceFormContainer");
+  const num = parseInt(document.getElementById("numAppliances").value);
+  const totalEnergy = parseInt(document.getElementById("totalEnergy").value);
+
+  if(isNaN(num) || num < 1) { alert("Enter valid number of appliances!"); return; }
+  if(isNaN(totalEnergy) || totalEnergy < 1) { alert("Enter valid total energy!"); return; }
+
+  let formHTML = `<h2>Enter Appliance Details</h2><table>
+                    <tr>
+                      <th>Appliance Name</th>
+                      <th>Quantity</th>
+                      <th>Energy per Appliance</th>
+                    </tr>`;
+  for(let i=0; i<num; i++) {
+    formHTML += `<tr>
+      <td><input type="text" placeholder="Appliance ${i+1}" class="applianceName"></td>
+      <td><input type="number" min="1" value="1" class="applianceQty"></td>
+      <td><input type="number" min="1" value="1" class="applianceEnergy"></td>
+    </tr>`;
+  }
+  formHTML += `</table><button onclick="saveAndGo(${totalEnergy})">Go To Dashboard</button>`;
+  container.innerHTML = formHTML;
+}
+
+function saveAndGo(totalEnergy) {
+  const names = document.getElementsByClassName("applianceName");
+  const qtys = document.getElementsByClassName("applianceQty");
+  const energies = document.getElementsByClassName("applianceEnergy");
+
+  let appliances = [];
+  for(let i=0; i<names.length; i++) {
+    if(names[i].value.trim() === "") {
+      alert("Fill all appliance names!");
+      return;
+    }
+    appliances.push({
+      name: names[i].value,
+      qty: parseInt(qtys[i].value),
+      energy: parseInt(energies[i].value)
+    });
+  }
+
+  localStorage.setItem("totalEnergy", totalEnergy);
+  localStorage.setItem("appliances", JSON.stringify(appliances));
+  window.location.href = "dashboard.html";
+}
+</script>
+</body>
+</html>

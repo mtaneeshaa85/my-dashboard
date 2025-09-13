@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Appliance Dashboard</title>
+<style>
+body { 
+  font-family: Arial, sans-serif; 
+  text-align: center; 
+  background: linear-gradient(to bottom, #d0f8c0, #ffffff);
+  margin: 0; 
+  padding: 40px; 
+}
+h1 { font-weight: 900; font-size: 36px; color: #1b5e20; }
+.status { font-size: 20px; font-weight: bold; margin: 20px 0; }
+.appliances-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; }
+.appliance { background: #f0f0f0; width: 220px; border-radius: 15px; padding: 20px; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+.appliance.on { background: #c8e6c9; }
+button { padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+.on-btn { background: #388e3c; color: white; }
+.off-btn { background: #d32f2f; color: white; }
+.warning { color: red; margin: 15px 0; font-weight: bold; }
+.energy-container { width: 80%; height: 25px; background: #e0e0e0; border-radius: 15px; margin: 30px auto; overflow: hidden; }
+.energy-bar { height: 100%; width: 0%; background: green; border-radius: 15px 0 0 15px; transition: width 0.3s, background 0.3s; }
+</style>
+</head>
+<body>
+
+<h1>SMART APPLIANCE DASHBOARD</h1>
+<div class="status" id="status"></div>
+<div class="warning" id="warning"></div>
+<div class="appliances-container" id="appliances"></div>
+<div class="energy-container"><div class="energy-bar" id="energyBar"></div></div>
+
+<script>
+let energyBudget = parseInt(localStorage.getItem("totalEnergy")) || 10;
+let usedEnergy = 0;
+
+let appliancesData = JSON.parse(localStorage.getItem("appliances")) || [];
+let appliances = {};
+appliancesData.forEach(app => {
+  appliances[app.name] = { energy: app.energy, qty: app.qty, status: false };
+});
+
+const appliancesDiv = document.getElementById("appliances");
+const statusDiv = document.getElementById("status");
+const warningDiv = document.getElementById("warning");
+const energyBar = document.getElementById("energyBar");
+
+function render() {
+  appliancesDiv.innerHTML = "";
+  for (let name in appliances) {
+    const app = appliances[name];
+    const div = document.createElement("div");
+    div.className = "appliance " + (app.status ? "on" : "off");
+    div.innerHTML = `<h3>${name}</h3>
+                     <p>Quantity: ${app.qty}</p>
+                     <p>Energy per unit: ${app.energy}</p>
+                     <button class="${app.status?'off-btn':'on-btn'}" onclick="toggle('${name}')">
+                       ${app.status?'Turn OFF':'Turn ON'}
+                     </button>`;
+    appliancesDiv.appendChild(div);
+  }
+  updateStatus();
+}
+
+function updateStatus() {
+  let percent = (usedEnergy / energyBudget) * 100;
+  energyBar.style.width = percent + "%";
+  energyBar.style.background = percent < 60 ? "green" : percent < 90 ? "orange" : "red";
+  statusDiv.textContent = `⚡ Energy used: ${usedEnergy}/${energyBudget} units`;
+}
+
+function toggle(name) {
+  const app = appliances[name];
+  const appEnergy = app.energy * app.qty;
+  warningDiv.textContent = "";
+  if(!app.status) {
+    if(usedEnergy + appEnergy <= energyBudget) {
+      app.status = true;
+      usedEnergy += appEnergy;
+    } else {
+      warningDiv.textContent = `⚠️ Cannot turn on ${name}, budget exceeded!`;
+    }
+  } else {
+    app.status = false;
+    usedEnergy -= appEnergy;
+  }
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
